@@ -132,6 +132,7 @@ export function foreignNumberOffered(
  */
 export function carrierListPriceCents(provider: string | null | undefined, country: string): number | null {
   if (provider === 'telnyx') return numberMonthlyCents(country)
+  if (provider === 'surge' && country.toUpperCase() === 'US') return 115
   if (provider === 'twilio') return TWILIO_LIST_PRICES_CENTS[country.toUpperCase()] ?? null
   return null
 }
@@ -139,7 +140,7 @@ const TWILIO_LIST_PRICES_CENTS: Readonly<Record<string, number>> = { US: 115, CA
 
 /** The carriers whose list prices are known, by name. */
 // i18n-ignore: brand names, the same in every language
-export const CARRIER_LABELS: Readonly<Record<string, string>> = { telnyx: 'Telnyx', twilio: 'Twilio' }
+export const CARRIER_LABELS: Readonly<Record<string, string>> = { surge: 'Surge', telnyx: 'Telnyx', twilio: 'Twilio' }
 
 /** The names of the German area codes an install offers by default (others show as the code alone). */
 // i18n-ignore: a place name, the same in every language

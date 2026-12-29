@@ -381,3 +381,15 @@ test("call.start offers no texts and a send is off when the call's number is not
     }
   }
 })
+
+test('Surge uses only registered SMS senders for the configured account', async () => {
+  const env = {
+    SURGE_SMS_API_KEY: 'KEY_test',
+    SURGE_SMS_ACCOUNT_ID: 'acct_test',
+    SURGE_SMS_SENDER_NUMBERS: '+15035550100',
+  }
+  const sender = await textSender(db, env)
+  expect(sender?.provider.name).toBe('surge')
+  expect(sender?.registered).toEqual(new Set(['+15035550100']))
+  expect(await textSender(db, { ...env, SURGE_SMS_SENDER_NUMBERS: 'bad' })).toBeNull()
+})

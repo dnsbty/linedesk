@@ -150,6 +150,28 @@ const telnyxSms: Check = async (values, http) => {
   return answer.ok ? ok() : failed(answer.problem)
 }
 
+const surge: Check = async (values, http) => {
+  const headers = { authorization: `Bearer ${values.api_key}` }
+  const account = `/accounts/${encodeURIComponent(values.account_id!)}`
+  if (!values.trunk_id) {
+    const result = await http.json(`https://api.surge.app${account}`, { headers })
+    return result.ok ? ok() : failed(result.problem)
+  }
+  const base = `https://api.surge.app/private${account}/sip_trunks`
+  let url = base
+  const visited = new Set<string>()
+  while (!visited.has(url)) {
+    visited.add(url)
+    const result = await http.json(url, { headers })
+    if (!result.ok) return failed(result.problem)
+    if (Array.isArray(result.body.data) && result.body.data.some((row: Json) => row.id === values.trunk_id)) return ok()
+    const cursor = result.body.pagination?.next_cursor
+    if (!cursor) break
+    url = `${base}?after=${encodeURIComponent(cursor)}`
+  }
+  return error('config', said('server.api.providerTest.surge.trunk'))
+}
+
 const twilio: Check = async (values, http) => {
   const base = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(values.account_sid!)}`
   const headers = { authorization: basic(values.account_sid!, values.auth_token!) }
@@ -692,6 +714,8 @@ const checks: Record<HttpProvider, Check> = {
   livekit,
   telnyx,
   twilio,
+  surge,
+  surge_sms: surge,
   deepgram,
   elevenlabs_stt: elevenLabsStt,
   openai_stt: openaiStt,

@@ -277,6 +277,7 @@ export async function numberBuyOffers(
   tx: Reader,
   { account, provider }: { account: 'install' | 'workspace'; provider: string | null },
 ): Promise<BuyOffer[]> {
+  if (provider === 'surge') return BASE_BUY_OFFERS.filter(offer => offer.country === 'US' || offer.country === 'CA')
   const offers = [...BASE_BUY_OFFERS]
   if (account !== 'install') return offers
   const s = await setting(tx)

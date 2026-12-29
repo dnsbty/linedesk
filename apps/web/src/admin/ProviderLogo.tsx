@@ -14,6 +14,12 @@ type Mark = { brand: BrandMark } | { icon: IconName }
 type Meta = { mark: Mark; blurb: MessageKey; keysUrl?: string }
 
 export const providerMeta: Record<ProviderName, Meta> = {
+  surge: { mark: { icon: 'phone' }, blurb: msg('admin.provider.blurb.phoneCarrier'), keysUrl: 'https://hq.surge.app/' },
+  surge_sms: {
+    mark: { icon: 'phone' },
+    blurb: msg('admin.provider.blurb.telnyx_sms'),
+    keysUrl: 'https://hq.surge.app/',
+  },
   telnyx: {
     mark: { icon: 'phone' },
     blurb: msg('admin.provider.blurb.phoneCarrier'),

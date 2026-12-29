@@ -1,13 +1,13 @@
 ---
 title: Phone carrier
-description: Connect Telnyx or Twilio to your server, so workspaces can buy or connect phone numbers and calls reach the assistant.
+description: Connect Telnyx, Twilio or Surge to your server, so workspaces can buy or connect phone numbers and calls reach the assistant.
 topic: dev-configure
 order: 3
 app: admin/providers/telephony
-updated: 2026-12-05
+updated: 2026-12-28
 ---
 
-The phone carrier gives each business its phone number and brings its calls to your server. Linedesk works with Telnyx (recommended) and Twilio. You connect one carrier account for the whole server; the workspaces then buy or connect their numbers in the app.
+The phone carrier gives each business its phone number and brings its calls to your server. Linedesk works with Telnyx (recommended), Twilio and Surge. You connect one carrier account for the whole server; the workspaces then buy or connect their numbers in the app.
 
 ## Telnyx
 
@@ -27,6 +27,14 @@ Cost: about $1 a month per US number, plus about $0.005 per call minute (list pr
 4. Paste both and click **Save**.
 
 Cost: about $1.15 a month per US number, plus about $0.01 per call minute (list prices).
+
+## Surge
+
+1. Ask [Surge](https://surge.app) for SIP beta access. Set up a dedicated trunk with a single destination pointing to your LiveKit SIP host. Add Surge's signaling addresses to the server's allowlist and firewall.
+2. In [Server admin › Providers › Phone carrier](app:admin/providers/telephony), click **Connect** on **Surge**. Enter the private API key, account ID and SIP trunk ID.
+3. Follow the [Surge setup guide](https://github.com/linedesk/linedesk/blob/main/docs/surge.md) to configure outbound credentials for transfers and forwarding checks. To text callers from registered numbers, also connect Surge under [In-call SMS](app:admin/providers/messaging).
+
+Surge is available as the server's carrier for US and Canadian numbers. A workspace with its own carrier account can still use Twilio or Telnyx.
 
 ## Check that it works
 
@@ -63,7 +71,7 @@ When a business forwards its current number, **Check forwarding** calls that num
 
 ## Good to know
 
-- With both carriers connected, pick which one new numbers use with **Use for calls**. Without a pick, Telnyx comes first.
+- With several carriers connected, pick which one new numbers use with **Use for calls**. Without a pick, Telnyx comes first.
 - Each workspace may call the countries of its own numbers, for warm transfers and the forwarding check. To allow more, see [International calls](international-calls.md).
 - With Twilio, which countries the account may call is Twilio's setting (**Voice › Settings › Geo permissions**). Linedesk never changes it.
 - Keys can also go into `.env` (`TELNYX_API_KEY`, `TELNYX_PUBLIC_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`). A value saved in the app wins.

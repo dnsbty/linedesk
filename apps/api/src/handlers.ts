@@ -2298,6 +2298,8 @@ const handlers: Record<string, Handler> = {
     // A number of another country to forward to: the workspace keeps its own country (not the number's).
     // So does a number of another type (a toll-free one names no country of its own: +1 800 would read as the US).
     if (buying && (input.foreignNumber || otherType)) await keepCountryForForeignNumber(tx, workspace_id)
+    if (buying && provider.checkSipRoute)
+      await atCarrier(() => provider.checkSipRoute!(sipEndpoint, { secure: sipTlsFromEnv() }))
     // Logged (committed) before the carrier is asked: a purchase that fails later still counts.
     if (buying)
       await logPurchase(actor, {

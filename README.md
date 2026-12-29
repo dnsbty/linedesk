@@ -124,7 +124,7 @@ Linedesk is not tied to one vendor. You use your own accounts and pay their list
 
 |                                       | Supported                                                                                    |
 | ------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Phone carrier                         | Telnyx or Twilio; a business can also connect its own carrier account                        |
+| Phone carrier                         | Telnyx, Twilio or [Surge](docs/surge.md). Workspaces can bring Telnyx or Twilio accounts.                        |
 | Speech to text                        | AssemblyAI, Deepgram, ElevenLabs Scribe, OpenAI                                              |
 | Language model                        | OpenAI, OpenRouter (any model), Anthropic, Google Gemini, Groq, Mistral                      |
 | Voice                                 | ElevenLabs, Cartesia                                                                         |
