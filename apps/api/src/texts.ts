@@ -1,6 +1,6 @@
 // In-call SMS (docs/architecture.md §20): during a call the assistant texts the caller one of the texts its
 // business set up: a fixed text with its variables filled, or one the assistant wrote from the text's instruction. The
-// install holds the provider (Server admin › Providers › In-call SMS, Telnyx); a server admin turns it on per
+// install holds the provider (Server admin › Providers › In-call SMS, Telnyx or Surge); a server admin turns it on per
 // workspace (workspace.setTexts). A text goes out from the workspace's number the call used, only when it is one of
 // the numbers registered for SMS, to the call's caller ID; it always reads "<business>: <text> Reply STOP to opt out,
 // HELP for help." (smsText), and every attempt is a text_messages row (the call view shows it, the limits count it).
@@ -30,6 +30,7 @@ import type { Assistant, Call, TextTemplate } from '@linedesk/db/types'
 import { getT } from '@linedesk/i18n/server'
 import {
   createDevTextProvider,
+  createSurgeTextProvider,
   createTelnyxTextProvider,
   TextMessageError,
   type TextMessageProvider,
@@ -54,7 +55,7 @@ const DAY_MS = 24 * 3600_000
 export type TextSender = { provider: TextMessageProvider; registered: ReadonlySet<string> | 'any' }
 
 /**
- * The install's text message sender: Telnyx from Server admin › Providers › In-call SMS once its key, profile and
+ * The install's text message sender: Telnyx or Surge from Server admin › Providers › In-call SMS once its key, profile and
  * numbers registered for SMS are stored; else, with TEXT_MESSAGES_TO_LOG=true (development, tests), the dev provider
  * that only logs, never when NODE_ENV=production (a text that only went to a log is a broken promise to a caller).
  * null: none, and the assistant offers no texts.
@@ -64,15 +65,18 @@ export async function textSender(tx: Reader, env: Env = serverEnv()): Promise<Te
     console.error('text messages: could not read the provider settings', e instanceof Error ? e.message : e)
     return null
   })
-  if (active?.provider === 'telnyx_sms') {
+  if (active?.provider === 'telnyx_sms' || active?.provider === 'surge_sms') {
     const value = (field: string) => active.config[field]?.value?.trim() || ''
     const registered = senderNumbersOf(value('sender_numbers'))
     if (registered.length)
       return {
-        provider: createTelnyxTextProvider({
-          apiKey: value('api_key'),
-          messagingProfileId: value('messaging_profile_id'),
-        }),
+        provider:
+          active.provider === 'surge_sms'
+            ? createSurgeTextProvider({ apiKey: value('api_key'), accountId: value('account_id') })
+            : createTelnyxTextProvider({
+                apiKey: value('api_key'),
+                messagingProfileId: value('messaging_profile_id'),
+              }),
         registered: new Set(registered),
       }
   }

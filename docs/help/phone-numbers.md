@@ -4,7 +4,7 @@ description: Get a number for your assistant, see which number types are on offe
 topic: numbers
 order: 1
 app: workspace/phone
-updated: 2026-12-05
+updated: 2026-12-28
 ---
 
 ## Get a number
@@ -43,7 +43,7 @@ Use **Manage…** in the **⋯** menu of a number.
 ## Good to know
 
 - Only owners and admins can add or release numbers. Members see the list.
-- On a self-hosted server, a server admin first connects a carrier under [Server admin › Providers](app:admin/providers). Until then you see "No phone carrier on this server yet" and cannot buy numbers.
+- On a self-hosted server, a server admin first connects Telnyx, Twilio or [Surge](developers/phone-carrier.md) under [Server admin › Providers](app:admin/providers). Until then you see "No phone carrier on this server yet" and cannot buy numbers.
 - Under **Carrier** on the **Phone numbers** page, an admin can use the workspace's own carrier account instead of the default one. Then that carrier bills the numbers and minutes. Numbers you already have stay as they are.
 - The iOS and Android apps offer only a number your plan includes. Buy other numbers in the web app.
 

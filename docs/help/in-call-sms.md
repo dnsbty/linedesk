@@ -4,7 +4,7 @@ description: Let your assistant text callers a booking link, a reminder or direc
 topic: calls
 order: 5
 app: assistant/texts
-updated: 2026-12-05
+updated: 2026-12-28
 ---
 
 With In-call SMS, Maya can text a caller one of the texts you prepared, for example your online booking link or directions to your shop. She asks the caller first and sends it only after a clear yes.
@@ -40,7 +40,7 @@ Afterwards, the call shows each text that was sent: its name, the exact words an
 - Callers who replied STOP get no more texts. Maya tells them she cannot text them.
 - Texts go out on incoming calls only, from the number the caller called.
 
-> **Note:** On a self-hosted server, a server admin sets up the text sender under [Server admin › Providers](app:admin/providers/messaging) and turns In-call SMS on per workspace. In the US, each sending number must be in an approved 10DLC campaign of its business before carriers deliver its texts.
+> **Note:** On a self-hosted server, a server admin sets up Telnyx or [Surge](developers/phone-carrier.md) under [Server admin › Providers](app:admin/providers/messaging) and turns In-call SMS on per workspace. In the US, each sending number must be in an approved 10DLC campaign of its business before carriers deliver its texts.
 
 ## Related
 

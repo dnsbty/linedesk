@@ -16,7 +16,7 @@ export class TextMessageError extends Error {
 }
 
 export interface TextMessageProvider {
-  readonly name: 'telnyx' | 'dev'
+  readonly name: 'telnyx' | 'surge' | 'dev'
   /** Sends one text; the provider's message id. Throws TextMessageError. */
   send(message: { from: string; to: string; text: string }): Promise<{ id: string }>
 }

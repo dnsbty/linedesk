@@ -5,8 +5,9 @@ import { z } from 'zod'
 import { isRecordingPrefix } from './calls.ts'
 import { defineAction } from './define.ts'
 import { type MembershipRole, membershipRoles } from './membership.ts'
-import type { ProviderCheckStatus, ProviderFailureReason } from './provider-health.ts'
+import { CARRIER_LABELS } from './number-buy.ts'
 import type { PersonalKeySummary } from './personal-keys.ts'
+import type { ProviderCheckStatus, ProviderFailureReason } from './provider-health.ts'
 import { isShopifyAppStoreUrl } from './shopify-app.ts'
 import { SUMMARY_MODEL_DEFAULTS } from './usage-level.ts'
 import { english, type Words } from './words.ts'
@@ -137,6 +138,16 @@ const voicePaste = 'Paste it here. Each assistant picks its own voice.'
 
 /** Every provider's guide (ProviderGuide, or ProviderGuideKeys for the newer ones), keyed like `providers` below. */
 const guides = {
+  surge: {
+    url: 'https://hq.surge.app/',
+    stepKeys: [msg('admin.provider.guide.surge.trunk'), msg('admin.provider.guide.surge.credentials')],
+    costKey: msg('admin.provider.guide.surge.cost'),
+  },
+  surge_sms: {
+    url: 'https://hq.surge.app/',
+    stepKeys: [msg('admin.provider.guide.surge.sms'), msg('admin.provider.guide.surge.senders')],
+    costKey: msg('admin.provider.guide.surge.cost'),
+  },
   telnyx: {
     url: 'https://portal.telnyx.com/',
     steps: [
@@ -1364,6 +1375,34 @@ export const providers = {
     },
     helpKey: msg('admin.provider.help.telnyx_sms'),
   },
+  surge: {
+    label: CARRIER_LABELS.surge!,
+    category: 'telephony',
+    guide: guides.surge,
+    fields: {
+      api_key: apiKey('SURGE_API_KEY'),
+      account_id: { labelKey: msg('admin.provider.field.surgeAccount'), env: 'SURGE_ACCOUNT_ID', secret: false },
+      trunk_id: { labelKey: msg('admin.provider.field.surgeTrunk'), env: 'SURGE_TRUNK_ID', secret: false },
+      check_number: checkNumber('SURGE_CHECK_NUMBER'),
+    },
+  },
+  surge_sms: {
+    label: CARRIER_LABELS.surge!,
+    category: 'messaging',
+    guide: guides.surge_sms,
+    fields: {
+      api_key: apiKey('SURGE_SMS_API_KEY'),
+      account_id: { labelKey: msg('admin.provider.field.surgeAccount'), env: 'SURGE_SMS_ACCOUNT_ID', secret: false },
+      sender_numbers: {
+        labelKey: msg('admin.provider.field.senderNumbers'),
+        env: 'SURGE_SMS_SENDER_NUMBERS',
+        secret: false,
+        hint: '+15035550100, +15035550101',
+        helpKey: msg('admin.provider.fieldHelp.senderNumbers'),
+      },
+    },
+    helpKey: msg('admin.provider.help.telnyx_sms'),
+  },
 } as const satisfies Record<string, ProviderSpec>
 
 /**
@@ -1463,7 +1502,7 @@ export const providerSetKeys = defineAction({
       if (provider === 'oidc' && values.discovery_url !== undefined && !/^https:\/\/\S+$/i.test(values.discovery_url))
         ctx.addIssue({ code: 'custom', message: msg('server.input.provider.discoveryUrl') })
       if (
-        provider === 'telnyx_sms' &&
+        (provider === 'telnyx_sms' || provider === 'surge_sms') &&
         values.sender_numbers !== undefined &&
         !senderNumbersOf(values.sender_numbers).length
       )

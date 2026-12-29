@@ -978,6 +978,8 @@ describe('provider keys', () => {
       'livekit',
       'cloudflare_saas',
       'telnyx_sms',
+      'surge',
+      'surge_sms',
     ])
     process.env.LIVEKIT_URL = 'ws://livekit.env.test:7880'
     process.env.LIVEKIT_API_KEY = 'APImadeup'

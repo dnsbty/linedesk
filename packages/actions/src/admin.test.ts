@@ -113,7 +113,7 @@ test('the LiveKit URL, key and secret count only all together', () => {
 
 test('every provider has a category, and the first of each category is the default', () => {
   expect(categoryNames.map(category => [category, providersIn(category)])).toEqual([
-    ['telephony', ['telnyx', 'twilio']],
+    ['telephony', ['telnyx', 'twilio', 'surge']],
     ['stt', ['deepgram', 'elevenlabs_stt', 'openai_stt', 'assemblyai_stt']],
     ['llm', ['openai', 'openrouter', 'anthropic', 'gemini', 'groq', 'mistral']],
     ['tts', ['elevenlabs', 'cartesia']],
@@ -127,7 +127,7 @@ test('every provider has a category, and the first of each category is the defau
     ['bot_check', ['turnstile']],
     ['domains', ['cloudflare_saas']],
     ['mobile', ['apns', 'fcm']],
-    ['messaging', ['telnyx_sms']],
+    ['messaging', ['telnyx_sms', 'surge_sms']],
     ['call_audio', ['livekit']],
   ])
   // Sign-in apps are all in use at once: nothing to pick.

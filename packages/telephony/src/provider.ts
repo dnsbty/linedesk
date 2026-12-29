@@ -1,6 +1,6 @@
 // What the core needs from a phone carrier. Vendor APIs live only in their adapter.
 
-export type ProviderName = 'twilio' | 'telnyx' | 'dev'
+export type ProviderName = 'surge' | 'twilio' | 'telnyx' | 'dev'
 
 export interface NumberSearch {
   /** ISO 3166-1 alpha-2, e.g. "US". */
@@ -297,6 +297,8 @@ export interface TelephonyProvider {
    * cancelled and refused (`not_activated`), never left pending.
    */
   buyNumber(e164: string, options?: BuyOptions): Promise<OwnedNumber>
+  /** Check an operator-managed trunk before committing to a paid purchase. */
+  checkSipRoute?(sipEndpoint: string, options?: SipRouteOptions): Promise<void>
   /**
    * Sends the number's inbound calls to a SIP endpoint (host of LiveKit SIP). Safe to repeat; a changed endpoint replaces
    * the old one. `secure`: signalling over TLS to port 5061 and the audio as SRTP (LIVEKIT_SIP_TLS, docker-compose.sip-tls.yml);

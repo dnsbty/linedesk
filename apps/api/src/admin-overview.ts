@@ -29,6 +29,8 @@ import { SIP_PROVIDER } from './sip-trunk.ts'
 export const pricePerMinute: Record<ProviderName, number> = {
   telnyx: 0.004,
   twilio: 0.0085,
+  surge: 0.0125,
+  surge_sms: 0,
   deepgram: 0.0077,
   elevenlabs_stt: 0.0067,
   openai_stt: 0.003,

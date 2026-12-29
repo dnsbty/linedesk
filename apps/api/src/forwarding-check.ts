@@ -40,6 +40,7 @@ import {
 import {
   createTelnyxOutbound,
   createTwilioOutbound,
+  surgeOutbound,
   type DevForwardingOutcome,
   devForwardingOutcome,
   installCarrierName,
@@ -476,6 +477,8 @@ async function checkCaller(
     if (carrier.named !== 'dev') return { unavailable: `the carrier ${carrier.named} has no forwarding check` }
     return { callerNumber: DEV_CHECK_NUMBER, simulated: true }
   }
+  if (carrier.provider === 'surge' && (!env.SURGE_SIP_USERNAME || !env.SURGE_SIP_PASSWORD))
+    return { unavailable: english.t('server.api.forwardingCheck.surgeCredentials') }
   if (!livekitSip(env, doFetch)) return { unavailable: 'LiveKit is not set up on this server' }
   const used = new Set((await db.select({ e164: phone_numbers.e164 }).from(phone_numbers)).map(n => n.e164))
   let callerNumber = asE164(carrier.config.check_number?.value)
@@ -543,6 +546,12 @@ export async function installCheckLine(env: Env = process.env, doFetch: typeof f
   const outbound = async (): Promise<OutboundSip> => {
     const timed: typeof fetch = (input, init) =>
       doFetch(input, { ...init, signal: AbortSignal.timeout(CARRIER_TIMEOUT_MS) })
+    if (carrier.provider === 'surge') {
+      return surgeOutbound(
+        { apiKey: values.api_key!, accountId: values.account_id!, trunkId: values.trunk_id!, fetch: timed },
+        env.SURGE_SIP_USERNAME!, env.SURGE_SIP_PASSWORD!, sipTlsFromEnv(env),
+      )
+    }
     if (carrier.provider === 'telnyx') {
       // The check line calls business numbers of every workspace: the install's ceiling; each check is held to the
       // same list before it is queued (phoneNumber.checkForwarding).

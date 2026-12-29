@@ -986,3 +986,26 @@ describe('call audio: LiveKit', () => {
     expect(cspAllows('wss://*.example.com', url)).toBe(false)
   })
 })
+
+test('Surge checks the account for SMS and verifies voice trunk membership without placing a call', async () => {
+  const fake = provider({
+    'GET /private/accounts/acct_test/sip_trunks': [200, { data: [{ id: 'trnk_test' }] }],
+    'GET /accounts/acct_test': [200, { id: 'acct_test' }],
+  })
+  const values = { api_key: KEY, account_id: 'acct_test' }
+  expect(
+    await testProvider('surge_sms', config({ ...values, sender_numbers: '+15035550100' }), fake.doFetch),
+  ).toMatchObject({ ok: true })
+  expect(await testProvider('surge', config({ ...values, trunk_id: 'trnk_test' }), fake.doFetch)).toMatchObject({
+    ok: true,
+  })
+  expect(await testProvider('surge', config({ ...values, trunk_id: 'trnk_other' }), fake.doFetch)).toMatchObject({
+    ok: false,
+    reason: 'config',
+  })
+  expect(fake.calls).toEqual([
+    'GET https://api.surge.app/accounts/acct_test',
+    'GET https://api.surge.app/private/accounts/acct_test/sip_trunks',
+    'GET https://api.surge.app/private/accounts/acct_test/sip_trunks',
+  ])
+})

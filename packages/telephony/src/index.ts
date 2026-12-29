@@ -1,11 +1,13 @@
 import { devProvider } from './dev.ts'
 import { installCarrierName, sipTlsFromEnv, type TelephonyProvider } from './provider.ts'
+import { createSurgeProvider, surgeOutbound } from './surge.ts'
 import { createTelnyxProvider } from './telnyx.ts'
 import { createTelnyxOutbound, type OutboundSip, TRANSFER_OUTBOUND_NAME, telnyxSpendLimits } from './telnyx-outbound.ts'
 import { createTwilioProvider } from './twilio.ts'
 import { createTwilioOutbound, TWILIO_OUTBOUND_NAME, twilioBlockedCountries } from './twilio-outbound.ts'
 
 export * from './provider.ts'
+export { createSurgeProvider, createSurgeTextProvider, surgeOutbound } from './surge.ts'
 export {
   DEV_LOOKUP,
   devForwardingOutcome,
@@ -71,6 +73,11 @@ export {
 } from './signaling-addresses.ts'
 
 type Env = Record<string, string | undefined>
+const surgeOptions = (env: Env) => ({
+  apiKey: env.SURGE_API_KEY ?? '',
+  accountId: env.SURGE_ACCOUNT_ID ?? '',
+  trunkId: env.SURGE_TRUNK_ID ?? '',
+})
 
 /**
  * The provider selected by TELEPHONY_PROVIDER. Without it the provider is `dev`, which never
@@ -78,6 +85,7 @@ type Env = Record<string, string | undefined>
  */
 export function telephonyProviderFromEnv(env: Env): TelephonyProvider {
   const name = env.TELEPHONY_PROVIDER || 'dev'
+  if (name === 'surge') return createSurgeProvider(surgeOptions(env))
   if (name === 'dev') return devProvider
   if (name === 'twilio') {
     const missing = (['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'] as const).filter(key => !env[key])
@@ -88,7 +96,7 @@ export function telephonyProviderFromEnv(env: Env): TelephonyProvider {
     if (!env.TELNYX_API_KEY) throw new Error('TELNYX_API_KEY is not set')
     return createTelnyxProvider({ apiKey: env.TELNYX_API_KEY, publicKey: env.TELNYX_PUBLIC_KEY })
   }
-  throw new Error(`unknown TELEPHONY_PROVIDER "${name}" (use telnyx, twilio or dev)`)
+  throw new Error(`unknown TELEPHONY_PROVIDER "${name}" (use telnyx, twilio, surge or dev)`)
 }
 
 /** Destinations Twilio would block for this install (empty for other carriers). */
@@ -99,8 +107,7 @@ export async function transferBlockedCountriesFromEnv(
 ): Promise<string[]> {
   if ((env.TELEPHONY_PROVIDER || 'dev') !== 'twilio') return []
   const missing = (['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'] as const).filter(key => !env[key])
-  if (missing.length)
-    throw new Error(missing.join(', ') + ' not set (needed for TELEPHONY_PROVIDER=twilio)')
+  if (missing.length) throw new Error(missing.join(', ') + ' not set (needed for TELEPHONY_PROVIDER=twilio)')
   return twilioBlockedCountries(
     { accountSid: env.TWILIO_ACCOUNT_SID!, authToken: env.TWILIO_AUTH_TOKEN!, fetch: doFetch },
     countries,
@@ -109,18 +116,24 @@ export async function transferBlockedCountriesFromEnv(
 
 /**
  * The SIP credentials warm transfer dials out with, on the install's own carrier
- * (Telnyx or Twilio).
+ * (Telnyx or Twilio or Surge).
  */
 export async function transferOutboundSipFromEnv(
   env: Env,
   doFetch?: typeof fetch,
   destinations?: readonly string[],
 ): Promise<OutboundSip> {
+  if (env.TELEPHONY_PROVIDER === 'surge')
+    return surgeOutbound(
+      { ...surgeOptions(env), fetch: doFetch },
+      env.SURGE_SIP_USERNAME ?? '',
+      env.SURGE_SIP_PASSWORD ?? '',
+      sipTlsFromEnv(env),
+    )
   const name = env.TELEPHONY_PROVIDER || 'dev'
   if (name === 'twilio') {
     const missing = (['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'] as const).filter(key => !env[key])
-    if (missing.length)
-      throw new Error(missing.join(', ') + ' not set (needed for TELEPHONY_PROVIDER=twilio)')
+    if (missing.length) throw new Error(missing.join(', ') + ' not set (needed for TELEPHONY_PROVIDER=twilio)')
     return createTwilioOutbound({
       accountSid: env.TWILIO_ACCOUNT_SID!,
       authToken: env.TWILIO_AUTH_TOKEN!,
@@ -130,7 +143,7 @@ export async function transferOutboundSipFromEnv(
     }).ensureOutboundSip()
   }
   if (name !== 'telnyx')
-    throw new Error('warm transfer dials out through Telnyx or Twilio (TELEPHONY_PROVIDER is ' + name + ')')
+    throw new Error('warm transfer dials out through Telnyx or Twilio or Surge (TELEPHONY_PROVIDER is ' + name + ')')
   if (!env.TELNYX_API_KEY) throw new Error('TELNYX_API_KEY is not set')
   return createTelnyxOutbound({
     apiKey: env.TELNYX_API_KEY,

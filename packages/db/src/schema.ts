@@ -75,7 +75,7 @@ export const phone_numbers = pgTable(
     id: id(),
     workspace_id: workspaceId(),
     e164: text('e164').notNull().unique(),
-    provider: text('provider', { enum: ['telnyx', 'twilio', 'plivo', 'byo_sip', 'dev'] }).notNull(),
+    provider: text('provider', { enum: ['telnyx', 'twilio', 'surge', 'plivo', 'byo_sip', 'dev'] }).notNull(),
     mode: text('mode', { enum: ['forward_conditional', 'forward_all', 'new', 'ported'] })
       .notNull()
       .default('forward_conditional'),
